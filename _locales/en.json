@@ -22,8 +22,7 @@
       "margin": "Margin (px)"
     },
     "output": {
-      "path": "Output",
-      "choose": "Choose…",
+      "path": "Output (auto)",
       "openAfter": "Open file after export",
       "revealAfter": "Show in Finder / Explorer",
       "importHint": "The PDF will be imported back to Eagle after export."
@@ -45,7 +44,7 @@
   "msg": {
     "needAtLeastTwo": "Please select at least 2 images in Eagle.",
     "unsupportedSkipped": "Unsupported items will be skipped: {{count}}",
-    "outputNotChosen": "Please choose an output file path.",
+    "outputUnavailable": "Unable to determine the output path. Please refresh and try again.",
     "conflictTitle": "File already exists",
     "conflictMessage": "A file named \"{{name}}\" already exists. What would you like to do?",
     "conflictOverwrite": "Overwrite",
@@ -60,9 +59,9 @@
     "importFailed": "PDF exported, but failed to import into Eagle: {{error}}"
   },
   "err": {
-    "noPermission": "No write permission. Please choose another folder.",
+    "noPermission": "No write permission for the output location.",
     "diskFull": "Disk is full. Free up space and try again.",
-    "pathNotFound": "Output folder not found. Please choose another path.",
+    "pathNotFound": "Output folder not found. Please check the source folder.",
     "fileInUse": "The output file is in use. Close it and try again.",
     "noValidImages": "No valid images could be read. Please check the selected files.",
     "unknown": "Unexpected error: {{error}}"

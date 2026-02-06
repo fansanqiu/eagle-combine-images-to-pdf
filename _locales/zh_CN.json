@@ -22,8 +22,7 @@
       "margin": "页边距（px）"
     },
     "output": {
-      "path": "输出",
-      "choose": "选择…",
+      "path": "输出（自动）",
       "openAfter": "导出后打开文件",
       "revealAfter": "导出后在文件夹中显示",
       "importHint": "导出完成后将自动导入回 Eagle。"
@@ -45,7 +44,7 @@
   "msg": {
     "needAtLeastTwo": "请在 Eagle 中至少选择 2 张图片。",
     "unsupportedSkipped": "将跳过不支持的条目：{{count}}",
-    "outputNotChosen": "请选择输出文件路径。",
+    "outputUnavailable": "无法确定输出路径，请刷新选择后重试。",
     "conflictTitle": "文件已存在",
     "conflictMessage": "已存在名为“{{name}}”的文件，是否覆盖？",
     "conflictOverwrite": "覆盖",
@@ -60,9 +59,9 @@
     "importFailed": "PDF 已导出，但导入 Eagle 失败：{{error}}"
   },
   "err": {
-    "noPermission": "无写入权限：请更换保存位置。",
+    "noPermission": "无写入权限：无法写入输出位置。",
     "diskFull": "磁盘空间不足：请清理空间后重试。",
-    "pathNotFound": "输出路径不存在：请更换保存位置。",
+    "pathNotFound": "输出路径不存在：请检查源图片所在文件夹。",
     "fileInUse": "文件被占用：请关闭该文件后重试。",
     "noValidImages": "没有可用图片可导出：请检查选中的文件是否损坏。",
     "unknown": "发生未知错误：{{error}}"

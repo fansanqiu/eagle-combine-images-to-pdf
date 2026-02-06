@@ -12,7 +12,6 @@ import { PDFDocument, rgb } from "pdf-lib";
     exportableItems: [],
     skippedSelection: [],
     outputPath: "",
-    outputPathManuallySet: false,
     isExporting: false,
     cancelRequested: false,
     lastResultPdfPath: ""
@@ -26,7 +25,6 @@ import { PDFDocument, rgb } from "pdf-lib";
     fitMode: document.getElementById("fitMode"),
     marginPx: document.getElementById("marginPx"),
     outputPath: document.getElementById("outputPath"),
-    chooseOutputBtn: document.getElementById("chooseOutputBtn"),
     openAfterExport: document.getElementById("openAfterExport"),
     revealAfterExport: document.getElementById("revealAfterExport"),
     exportBtn: document.getElementById("exportBtn"),
@@ -74,7 +72,6 @@ import { PDFDocument, rgb } from "pdf-lib";
 
   function setControlsDisabled(disabled) {
     dom.refreshBtn.disabled = disabled;
-    dom.chooseOutputBtn.disabled = disabled;
     dom.fitMode.disabled = disabled;
     dom.marginPx.disabled = disabled;
     dom.openAfterExport.disabled = disabled;
@@ -140,6 +137,47 @@ import { PDFDocument, rgb } from "pdf-lib";
     return message ? message : t("err.unknown", { error: String(err) });
   }
 
+  function normalizeDirForCompare(dirPath) {
+    const resolved = path.resolve(dirPath);
+    return process.platform === "win32" ? resolved.toLowerCase() : resolved;
+  }
+
+  function getUncategorizedOutputDir() {
+    try {
+      const userData = eagle.app.getPath("userData");
+      const dir = path.join(userData, "CombineImagesToPDF", "Uncategorized");
+      fs.mkdirSync(dir, { recursive: true });
+      return dir;
+    } catch {
+      return "";
+    }
+  }
+
+  function computeDefaultOutputDir(items) {
+    const dirs = new Map();
+
+    for (const item of items) {
+      if (!item?.filePath) continue;
+      const dir = path.dirname(item.filePath);
+      if (!dir) continue;
+      const resolved = path.resolve(dir);
+      dirs.set(normalizeDirForCompare(resolved), resolved);
+      if (dirs.size > 1) break;
+    }
+
+    if (dirs.size === 1) return Array.from(dirs.values())[0];
+    return getUncategorizedOutputDir();
+  }
+
+  function computeDefaultOutputPath() {
+    const baseDir =
+      computeDefaultOutputDir(state.exportableItems) ||
+      computeDefaultOutputDir(state.selectedItems) ||
+      "";
+    if (!baseDir) return "";
+    return path.join(baseDir, defaultExportFileName());
+  }
+
   async function fileExists(filePath) {
     try {
       await fs.promises.access(filePath, fs.constants.F_OK);
@@ -196,34 +234,8 @@ import { PDFDocument, rgb } from "pdf-lib";
       setHint("");
     }
 
-    if (!state.outputPathManuallySet) {
-      const first = state.exportableItems[0] || state.selectedItems[0];
-      if (first?.filePath) {
-        setOutputPath(path.join(path.dirname(first.filePath), defaultExportFileName()));
-      }
-    }
+    setOutputPath(computeDefaultOutputPath());
 
-    setExportEnabled(state.exportableItems.length >= 2 && !!state.outputPath);
-  }
-
-  async function chooseOutputPath() {
-    const first = state.exportableItems[0] || state.selectedItems[0];
-    const defaultDir = first?.filePath ? path.dirname(first.filePath) : undefined;
-    const defaultPath = defaultDir ? path.join(defaultDir, defaultExportFileName()) : defaultExportFileName();
-
-    const result = await eagle.dialog.showSaveDialog({
-      title: t("ui.title"),
-      defaultPath,
-      filters: [{ name: "PDF", extensions: ["pdf"] }]
-    });
-
-    if (!result || result.canceled) return;
-    let filePath = result.filePath;
-    if (!filePath) return;
-
-    if (!filePath.toLowerCase().endsWith(".pdf")) filePath += ".pdf";
-    setOutputPath(filePath);
-    state.outputPathManuallySet = true;
     setExportEnabled(state.exportableItems.length >= 2 && !!state.outputPath);
   }
 
@@ -360,17 +372,18 @@ import { PDFDocument, rgb } from "pdf-lib";
       return;
     }
 
+    setOutputPath(computeDefaultOutputPath());
     if (!state.outputPath) {
       await eagle.dialog.showMessageBox({
         type: "info",
         title: t("ui.title"),
-        message: t("msg.outputNotChosen"),
+        message: t("msg.outputUnavailable"),
         buttons: ["OK"]
       });
       return;
     }
 
-    const resolvedPath = await resolvePathConflict(state.outputPath);
+    let resolvedPath = await resolvePathConflict(state.outputPath);
     if (!resolvedPath) return;
     setOutputPath(resolvedPath);
 
@@ -482,7 +495,26 @@ import { PDFDocument, rgb } from "pdf-lib";
 
       await nextTick();
       const pdfBytes = await pdfDoc.save();
-      await fs.promises.writeFile(resolvedPath, pdfBytes);
+      try {
+        await fs.promises.writeFile(resolvedPath, pdfBytes);
+      } catch (err) {
+        const fallbackDir = getUncategorizedOutputDir();
+        const isAlreadyInFallbackDir =
+          fallbackDir &&
+          normalizeDirForCompare(path.dirname(resolvedPath)) === normalizeDirForCompare(fallbackDir);
+        const isPermissionOrPathError =
+          err?.code === "EACCES" || err?.code === "EPERM" || err?.code === "ENOENT" || err?.code === "ENOTDIR";
+
+        if (!fallbackDir || isAlreadyInFallbackDir || !isPermissionOrPathError) throw err;
+
+        const fallbackPath = path.join(fallbackDir, path.basename(resolvedPath));
+        const resolvedFallbackPath = await resolvePathConflict(fallbackPath);
+        if (!resolvedFallbackPath) return;
+
+        resolvedPath = resolvedFallbackPath;
+        setOutputPath(resolvedPath);
+        await fs.promises.writeFile(resolvedPath, pdfBytes);
+      }
 
       state.lastResultPdfPath = resolvedPath;
 
@@ -564,7 +596,6 @@ import { PDFDocument, rgb } from "pdf-lib";
 
   function bindUI() {
     dom.refreshBtn.addEventListener("click", refreshSelection);
-    dom.chooseOutputBtn.addEventListener("click", chooseOutputPath);
     dom.exportBtn.addEventListener("click", exportPdf);
     dom.closeBtn.addEventListener("click", () => eagle.window.close());
     dom.cancelBtn.addEventListener("click", () => {
@@ -596,4 +627,3 @@ import { PDFDocument, rgb } from "pdf-lib";
     await refreshSelection();
   });
 })();
-
