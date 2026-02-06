@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "自动 Git 提交",
+  "description": "基于项目改动，生成中文 Commit 信息并自动提交推送到远程仓库",
+  "version": "1",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "请执行以下步骤完成 Git 提交：\n\n1. 运行 `git status && git diff HEAD` 获取改动信息\n2. 运行 `git add .` 暂存所有文件\n3. 根据代码改动生成中文 Commit 信息，格式如下：\n   - 第一行：🤖 Auto：<改动概述>\n   - 后续行根据改动类型添加：\n     * ✨ Feature：新增功能\n     * 🐞 Bug Fix：修复 Bug\n     * 🔁 Refactor：代码重构\n     * 📝 Docs Update：文档更新\n     * 🚀 Performance：性能优化\n     * 🎨 Style：代码风格或 UI 调整\n     * 🧪 Test：测试相关\n     * 🧼 Chore：构建或依赖项维护\n4. 将 Commit 信息写入 COMMIT_MSG.tmp 文件\n5. 运行 `git commit -F COMMIT_MSG.tmp` 执行提交\n6. 运行 `rm COMMIT_MSG.tmp` 删除临时文件\n7. 运行 `git push` 推送到远程仓库\n\n请按顺序执行这些步骤。"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "eagle-combine-images-to-pdf",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Eagle plugin: combine selected images into a single PDF and import back to Eagle.",
+  "scripts": {
+    "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
+    "prebuild": "node -e \"require('fs').mkdirSync('dist', { recursive: true })\"",
+    "build": "esbuild src/plugin.js --bundle --platform=node --format=iife --target=es2020 --outfile=dist/plugin.js --minify --sourcemap",
+    "predev": "node -e \"require('fs').mkdirSync('dist', { recursive: true })\"",
+    "dev": "esbuild src/plugin.js --bundle --platform=node --format=iife --target=es2020 --outfile=dist/plugin.js --sourcemap --watch"
+  },
+  "dependencies": {
+    "pdf-lib": "^1.17.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.3"
+  }
+}
+

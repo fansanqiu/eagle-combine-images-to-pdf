@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Combine Images to PDF</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <div class="header__title" data-i18n="ui.title">Combine Images to PDF</div>
+        <div class="header__subtitle" data-i18n="ui.subtitle">
+          Export then import back to Eagle.
+        </div>
+      </header>
+
+      <main class="main">
+        <section class="card">
+          <div class="card__title" data-i18n="ui.selection.title">Selection</div>
+          <div class="card__body">
+            <div class="kv">
+              <div class="kv__k" data-i18n="ui.selection.selected">Selected</div>
+              <div class="kv__v" id="selectedCount">-</div>
+            </div>
+            <div class="kv">
+              <div class="kv__k" data-i18n="ui.selection.exportable">Exportable</div>
+              <div class="kv__v" id="exportableCount">-</div>
+            </div>
+            <div class="hint" id="selectionHint"></div>
+            <div class="row">
+              <button class="btn btn--secondary" id="refreshBtn" type="button" data-i18n="ui.selection.refresh">
+                Refresh
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card__title" data-i18n="ui.options.title">Options</div>
+          <div class="card__body">
+            <label class="field">
+              <div class="field__label" data-i18n="ui.options.fit">Fit</div>
+              <select id="fitMode">
+                <option value="contain" data-i18n="ui.options.fitContain">Contain (no crop)</option>
+                <option value="cover" data-i18n="ui.options.fitCover">Cover (crop)</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <div class="field__label" data-i18n="ui.options.margin">Margin (px)</div>
+              <input id="marginPx" type="number" min="0" step="1" value="0" />
+            </label>
+
+            <label class="field">
+              <div class="field__label" data-i18n="ui.output.path">Output</div>
+              <div class="fileRow">
+                <input id="outputPath" type="text" readonly />
+                <button class="btn btn--secondary" id="chooseOutputBtn" type="button" data-i18n="ui.output.choose">
+                  Choose…
+                </button>
+              </div>
+            </label>
+
+            <label class="checkbox">
+              <input id="openAfterExport" type="checkbox" />
+              <span data-i18n="ui.output.openAfter">Open file after export</span>
+            </label>
+
+            <label class="checkbox">
+              <input id="revealAfterExport" type="checkbox" />
+              <span data-i18n="ui.output.revealAfter">Show in Finder / Explorer</span>
+            </label>
+
+            <div class="hint" data-i18n="ui.output.importHint">
+              The PDF will be imported back to Eagle after export.
+            </div>
+          </div>
+        </section>
+
+        <section class="card card--progress" id="progressCard" hidden>
+          <div class="card__title" data-i18n="ui.progress.title">Exporting</div>
+          <div class="card__body">
+            <progress id="progressBar" value="0" max="100"></progress>
+            <div class="progressText" id="progressText">-</div>
+            <div class="row">
+              <button class="btn btn--danger" id="cancelBtn" type="button" data-i18n="ui.progress.cancel">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card card--result" id="resultCard" hidden>
+          <div class="card__title" data-i18n="ui.result.title">Result</div>
+          <div class="card__body">
+            <div class="resultText" id="resultText"></div>
+            <div class="row row--wrap" id="resultActions" hidden>
+              <button class="btn btn--secondary" id="openPdfBtn" type="button" data-i18n="ui.result.open">
+                Open PDF
+              </button>
+              <button class="btn btn--secondary" id="revealPdfBtn" type="button" data-i18n="ui.result.reveal">
+                Reveal in Folder
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <button class="btn btn--primary" id="exportBtn" type="button" data-i18n="ui.actions.export">
+          Export
+        </button>
+        <button class="btn btn--secondary" id="closeBtn" type="button" data-i18n="ui.actions.close">
+          Close
+        </button>
+      </footer>
+    </div>
+
+    <script src="dist/plugin.js"></script>
+  </body>
+</html>

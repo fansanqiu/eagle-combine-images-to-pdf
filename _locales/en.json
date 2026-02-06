@@ -1,0 +1,70 @@
+{
+  "manifest": {
+    "app": {
+      "name": "Combine Images to PDF",
+      "description": "Combine selected images into a single PDF and import back to Eagle."
+    }
+  },
+  "ui": {
+    "title": "Combine Images to PDF",
+    "subtitle": "Export then import back to Eagle.",
+    "selection": {
+      "title": "Selection",
+      "selected": "Selected",
+      "exportable": "Exportable",
+      "refresh": "Refresh"
+    },
+    "options": {
+      "title": "Options",
+      "fit": "Fit",
+      "fitContain": "Contain (no crop)",
+      "fitCover": "Cover (crop)",
+      "margin": "Margin (px)"
+    },
+    "output": {
+      "path": "Output",
+      "choose": "Choose…",
+      "openAfter": "Open file after export",
+      "revealAfter": "Show in Finder / Explorer",
+      "importHint": "The PDF will be imported back to Eagle after export."
+    },
+    "progress": {
+      "title": "Exporting",
+      "cancel": "Cancel"
+    },
+    "result": {
+      "title": "Result",
+      "open": "Open PDF",
+      "reveal": "Reveal in Folder"
+    },
+    "actions": {
+      "export": "Export",
+      "close": "Close"
+    }
+  },
+  "msg": {
+    "needAtLeastTwo": "Please select at least 2 images in Eagle.",
+    "unsupportedSkipped": "Unsupported items will be skipped: {{count}}",
+    "outputNotChosen": "Please choose an output file path.",
+    "conflictTitle": "File already exists",
+    "conflictMessage": "A file named \"{{name}}\" already exists. What would you like to do?",
+    "conflictOverwrite": "Overwrite",
+    "conflictRename": "Rename",
+    "conflictCancel": "Cancel",
+    "progressItem": "Processing {{index}} / {{total}}: {{name}}",
+    "progressFinalizing": "Finalizing PDF…",
+    "canceled": "Canceled.",
+    "success": "Exported {{pages}} pages to:\n{{path}}\n\nThe PDF has been imported back to Eagle.",
+    "successWithSkipped": "Exported {{pages}} pages to:\n{{path}}\n\nSkipped: {{skipped}}\n\nThe PDF has been imported back to Eagle.",
+    "failed": "Export failed: {{error}}",
+    "importFailed": "PDF exported, but failed to import into Eagle: {{error}}"
+  },
+  "err": {
+    "noPermission": "No write permission. Please choose another folder.",
+    "diskFull": "Disk is full. Free up space and try again.",
+    "pathNotFound": "Output folder not found. Please choose another path.",
+    "fileInUse": "The output file is in use. Close it and try again.",
+    "noValidImages": "No valid images could be read. Please check the selected files.",
+    "unknown": "Unexpected error: {{error}}"
+  }
+}

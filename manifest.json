@@ -1,0 +1,17 @@
+{
+  "id": "CMBIMG2PDF01A",
+  "version": "1.0.0",
+  "platform": "all",
+  "arch": "all",
+  "name": "{{manifest.app.name}}",
+  "description": "{{manifest.app.description}}",
+  "logo": "/logo.png",
+  "keywords": ["pdf", "export", "image"],
+  "fallbackLanguage": "en",
+  "languages": ["en", "zh_CN"],
+  "main": {
+    "url": "index.html",
+    "width": 560,
+    "height": 640
+  }
+}
