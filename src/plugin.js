@@ -1,5 +1,7 @@
 /* global eagle, i18next */
 import { PDFDocument, rgb } from "pdf-lib";
+import { draggable, dropTargetForElements } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
+import { reorder } from "@atlaskit/pragmatic-drag-and-drop/reorder";
 
 (() => {
   const fs = require("fs");
@@ -11,7 +13,6 @@ import { PDFDocument, rgb } from "pdf-lib";
     selectedItems: [],
     exportableItems: [],
     skippedSelection: [],
-    outputPath: "",
     isExporting: false,
     cancelRequested: false,
     lastResultPdfPath: ""
@@ -22,13 +23,10 @@ import { PDFDocument, rgb } from "pdf-lib";
     exportableCount: document.getElementById("exportableCount"),
     selectionHint: document.getElementById("selectionHint"),
     refreshBtn: document.getElementById("refreshBtn"),
-    fitMode: document.getElementById("fitMode"),
-    marginPx: document.getElementById("marginPx"),
-    outputPath: document.getElementById("outputPath"),
-    openAfterExport: document.getElementById("openAfterExport"),
-    revealAfterExport: document.getElementById("revealAfterExport"),
     exportBtn: document.getElementById("exportBtn"),
     closeBtn: document.getElementById("closeBtn"),
+    sortCard: document.getElementById("sortCard"),
+    sortableList: document.getElementById("sortableList"),
     progressCard: document.getElementById("progressCard"),
     progressBar: document.getElementById("progressBar"),
     progressText: document.getElementById("progressText"),
@@ -61,21 +59,12 @@ import { PDFDocument, rgb } from "pdf-lib";
     dom.selectionHint.textContent = message || "";
   }
 
-  function setOutputPath(newPath) {
-    state.outputPath = newPath || "";
-    dom.outputPath.value = state.outputPath;
-  }
-
   function setExportEnabled(enabled) {
     dom.exportBtn.disabled = !enabled;
   }
 
   function setControlsDisabled(disabled) {
     dom.refreshBtn.disabled = disabled;
-    dom.fitMode.disabled = disabled;
-    dom.marginPx.disabled = disabled;
-    dom.openAfterExport.disabled = disabled;
-    dom.revealAfterExport.disabled = disabled;
     dom.closeBtn.disabled = disabled;
     dom.exportBtn.disabled = disabled;
   }
@@ -228,15 +217,68 @@ import { PDFDocument, rgb } from "pdf-lib";
 
     if (state.exportableItems.length < 2) {
       setHint(t("msg.needAtLeastTwo"));
+      dom.sortCard.hidden = true;
     } else if (state.skippedSelection.length > 0) {
       setHint(t("msg.unsupportedSkipped", { count: state.skippedSelection.length }));
+      dom.sortCard.hidden = false;
+      renderSortableList();
     } else {
       setHint("");
+      dom.sortCard.hidden = false;
+      renderSortableList();
     }
 
-    setOutputPath(computeDefaultOutputPath());
+    setExportEnabled(state.exportableItems.length >= 2);
+  }
 
-    setExportEnabled(state.exportableItems.length >= 2 && !!state.outputPath);
+  function renderSortableList() {
+    dom.sortableList.innerHTML = "";
+
+    state.exportableItems.forEach((item, index) => {
+      const el = document.createElement("div");
+      el.className = "sortable-item";
+      el.dataset.index = index;
+
+      const handle = document.createElement("div");
+      handle.className = "sortable-item__handle";
+      handle.innerHTML = "⋮⋮";
+
+      const thumb = document.createElement("img");
+      thumb.className = "sortable-item__thumb";
+      if (item.filePath) {
+        thumb.src = `file://${item.filePath}`;
+      }
+      thumb.alt = "";
+
+      el.appendChild(handle);
+      el.appendChild(thumb);
+      dom.sortableList.appendChild(el);
+
+      draggable({
+        element: el,
+        getInitialData: () => ({ index })
+      });
+
+      dropTargetForElements({
+        element: el,
+        getData: () => ({ index }),
+        onDragEnter: () => el.classList.add("sortable-item--drop-target"),
+        onDragLeave: () => el.classList.remove("sortable-item--drop-target"),
+        onDrop: ({ source }) => {
+          el.classList.remove("sortable-item--drop-target");
+          const sourceIndex = source.data.index;
+          const targetIndex = index;
+          if (sourceIndex !== targetIndex) {
+            state.exportableItems = reorder({
+              list: state.exportableItems,
+              startIndex: sourceIndex,
+              finishIndex: targetIndex
+            });
+            renderSortableList();
+          }
+        }
+      });
+    });
   }
 
   async function resolvePathConflict(filePath) {
@@ -292,7 +334,7 @@ import { PDFDocument, rgb } from "pdf-lib";
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(bitmap, 0, 0);
-    bitmap.close?.();
+    if (bitmap.close) bitmap.close();
 
     const outBlob = await new Promise((resolve, reject) => {
       canvas.toBlob(
@@ -313,17 +355,9 @@ import { PDFDocument, rgb } from "pdf-lib";
     pageWidth,
     pageHeight,
     imageWidth,
-    imageHeight,
-    fitMode,
-    marginPx
+    imageHeight
   }) {
-    const margin = Math.max(0, Number.isFinite(marginPx) ? marginPx : 0);
-    const availW = Math.max(1, pageWidth - margin * 2);
-    const availH = Math.max(1, pageHeight - margin * 2);
-
-    const scaleContain = Math.min(availW / imageWidth, availH / imageHeight);
-    const scaleCover = Math.max(availW / imageWidth, availH / imageHeight);
-    const scale = fitMode === "cover" ? scaleCover : scaleContain;
+    const scale = Math.min(pageWidth / imageWidth, pageHeight / imageHeight);
 
     const drawW = imageWidth * scale;
     const drawH = imageHeight * scale;
@@ -351,7 +385,7 @@ import { PDFDocument, rgb } from "pdf-lib";
       const payload = JSON.stringify({ ts: Date.now(), ...entry });
       await fs.promises.appendFile(logFilePath, `${payload}\n`, "utf8");
     } catch {
-      // ignore
+      // Ignore log errors
     }
   }
 
@@ -372,8 +406,8 @@ import { PDFDocument, rgb } from "pdf-lib";
       return;
     }
 
-    setOutputPath(computeDefaultOutputPath());
-    if (!state.outputPath) {
+    const outputPath = computeDefaultOutputPath();
+    if (!outputPath) {
       await eagle.dialog.showMessageBox({
         type: "info",
         title: t("ui.title"),
@@ -383,9 +417,8 @@ import { PDFDocument, rgb } from "pdf-lib";
       return;
     }
 
-    let resolvedPath = await resolvePathConflict(state.outputPath);
+    let resolvedPath = await resolvePathConflict(outputPath);
     if (!resolvedPath) return;
-    setOutputPath(resolvedPath);
 
     state.isExporting = true;
     state.cancelRequested = false;
@@ -411,9 +444,6 @@ import { PDFDocument, rgb } from "pdf-lib";
     try {
       const pdfDoc = await PDFDocument.create();
 
-      const fitMode = String(dom.fitMode.value || "contain");
-      const marginPx = Number(dom.marginPx.value || 0);
-
       for (let i = 0; i < state.exportableItems.length; i++) {
         if (state.cancelRequested) break;
 
@@ -427,13 +457,11 @@ import { PDFDocument, rgb } from "pdf-lib";
           name
         });
 
-        // Yield to the UI thread between iterations.
         // eslint-disable-next-line no-await-in-loop
         await nextTick();
 
         try {
           const ext = normalizeExt(item.ext || path.extname(item.filePath));
-
           // eslint-disable-next-line no-await-in-loop
           const inputBytes = await fs.promises.readFile(item.filePath);
 
@@ -468,9 +496,7 @@ import { PDFDocument, rgb } from "pdf-lib";
             pageWidth,
             pageHeight,
             imageWidth: image.width,
-            imageHeight: image.height,
-            fitMode,
-            marginPx
+            imageHeight: image.height
           });
 
           page.drawImage(image, placement);
@@ -507,12 +533,11 @@ import { PDFDocument, rgb } from "pdf-lib";
 
         if (!fallbackDir || isAlreadyInFallbackDir || !isPermissionOrPathError) throw err;
 
-        const fallbackPath = path.join(fallbackDir, path.basename(resolvedPath));
+          const fallbackPath = path.join(fallbackDir, path.basename(resolvedPath));
         const resolvedFallbackPath = await resolvePathConflict(fallbackPath);
         if (!resolvedFallbackPath) return;
 
         resolvedPath = resolvedFallbackPath;
-        setOutputPath(resolvedPath);
         await fs.promises.writeFile(resolvedPath, pdfBytes);
       }
 
@@ -560,21 +585,6 @@ import { PDFDocument, rgb } from "pdf-lib";
       dom.resultActions.hidden = false;
       dom.openPdfBtn.disabled = !state.lastResultPdfPath;
       dom.revealPdfBtn.disabled = !state.lastResultPdfPath;
-
-      if (dom.openAfterExport.checked) {
-        try {
-          await eagle.shell.openPath(resolvedPath);
-        } catch {
-          // ignore
-        }
-      }
-      if (dom.revealAfterExport.checked) {
-        try {
-          await eagle.shell.showItemInFolder(resolvedPath);
-        } catch {
-          // ignore
-        }
-      }
     } catch (err) {
       await appendLog({
         level: "error",
@@ -590,7 +600,7 @@ import { PDFDocument, rgb } from "pdf-lib";
       state.cancelRequested = false;
       setControlsDisabled(false);
       dom.cancelBtn.disabled = false;
-      setExportEnabled(state.exportableItems.length >= 2 && !!state.outputPath);
+      setExportEnabled(state.exportableItems.length >= 2);
     }
   }
 
@@ -611,13 +621,6 @@ import { PDFDocument, rgb } from "pdf-lib";
     dom.revealPdfBtn.addEventListener("click", async () => {
       if (!state.lastResultPdfPath) return;
       await eagle.shell.showItemInFolder(state.lastResultPdfPath);
-    });
-
-    dom.fitMode.addEventListener("change", () => {
-      setExportEnabled(state.exportableItems.length >= 2 && !!state.outputPath && !state.isExporting);
-    });
-    dom.marginPx.addEventListener("input", () => {
-      setExportEnabled(state.exportableItems.length >= 2 && !!state.outputPath && !state.isExporting);
     });
   }
 

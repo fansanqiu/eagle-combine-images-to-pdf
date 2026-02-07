@@ -11,6 +11,7 @@
     "dev": "esbuild src/plugin.js --bundle --platform=node --format=iife --target=es2020 --outfile=dist/plugin.js --sourcemap --watch"
   },
   "dependencies": {
+    "@atlaskit/pragmatic-drag-and-drop": "^1.3.1",
     "pdf-lib": "^1.17.1"
   },
   "devDependencies": {

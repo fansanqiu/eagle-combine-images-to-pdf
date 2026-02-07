@@ -12,6 +12,7 @@
   "main": {
     "url": "index.html",
     "width": 560,
-    "height": 640
+    "height": 640,
+    "multiple": false
   }
 }

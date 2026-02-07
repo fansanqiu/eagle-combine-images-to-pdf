@@ -28,6 +28,9 @@
               <div class="kv__v" id="exportableCount">-</div>
             </div>
             <div class="hint" id="selectionHint"></div>
+            <div class="hint" data-i18n="ui.output.importHint">
+              The PDF will be imported back to Eagle after export.
+            </div>
             <div class="row">
               <button class="btn btn--secondary" id="refreshBtn" type="button" data-i18n="ui.selection.refresh">
                 Refresh
@@ -36,40 +39,11 @@
           </div>
         </section>
 
-        <section class="card">
-          <div class="card__title" data-i18n="ui.options.title">Options</div>
+        <section class="card" id="sortCard" hidden>
+          <div class="card__title" data-i18n="ui.sort.title">Order</div>
           <div class="card__body">
-            <label class="field">
-              <div class="field__label" data-i18n="ui.options.fit">Fit</div>
-              <select id="fitMode">
-                <option value="contain" data-i18n="ui.options.fitContain">Contain (no crop)</option>
-                <option value="cover" data-i18n="ui.options.fitCover">Cover (crop)</option>
-              </select>
-            </label>
-
-            <label class="field">
-              <div class="field__label" data-i18n="ui.options.margin">Margin (px)</div>
-              <input id="marginPx" type="number" min="0" step="1" value="0" />
-            </label>
-
-            <label class="field">
-              <div class="field__label" data-i18n="ui.output.path">Output</div>
-              <input id="outputPath" type="text" readonly />
-            </label>
-
-            <label class="checkbox">
-              <input id="openAfterExport" type="checkbox" />
-              <span data-i18n="ui.output.openAfter">Open file after export</span>
-            </label>
-
-            <label class="checkbox">
-              <input id="revealAfterExport" type="checkbox" />
-              <span data-i18n="ui.output.revealAfter">Show in Finder / Explorer</span>
-            </label>
-
-            <div class="hint" data-i18n="ui.output.importHint">
-              The PDF will be imported back to Eagle after export.
-            </div>
+            <div class="hint" data-i18n="ui.sort.hint">Drag to reorder</div>
+            <div class="sortable-list" id="sortableList"></div>
           </div>
         </section>
 

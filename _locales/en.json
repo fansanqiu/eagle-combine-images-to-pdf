@@ -14,17 +14,11 @@
       "exportable": "Exportable",
       "refresh": "Refresh"
     },
-    "options": {
-      "title": "Options",
-      "fit": "Fit",
-      "fitContain": "Contain (no crop)",
-      "fitCover": "Cover (crop)",
-      "margin": "Margin (px)"
+    "sort": {
+      "title": "Order",
+      "hint": "Drag to reorder"
     },
     "output": {
-      "path": "Output (auto)",
-      "openAfter": "Open file after export",
-      "revealAfter": "Show in Finder / Explorer",
       "importHint": "The PDF will be imported back to Eagle after export."
     },
     "progress": {

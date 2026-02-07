@@ -14,17 +14,11 @@
       "exportable": "可导出",
       "refresh": "刷新"
     },
-    "options": {
-      "title": "导出设置",
-      "fit": "适配方式",
-      "fitContain": "完整显示（不裁切）",
-      "fitCover": "铺满裁切（会裁切）",
-      "margin": "页边距（px）"
+    "sort": {
+      "title": "排序",
+      "hint": "拖拽调整顺序"
     },
     "output": {
-      "path": "输出（自动）",
-      "openAfter": "导出后打开文件",
-      "revealAfter": "导出后在文件夹中显示",
       "importHint": "导出完成后将自动导入回 Eagle。"
     },
     "progress": {
